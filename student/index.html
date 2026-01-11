@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyFlow</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <i class="fas fa-brain"></i>
+      <span>StudyFlow</span>
+    </div>
+    
+    <div class="stats">
+      <div class="stat-item">
+        <div class="stat-value" id="totalFocusTime">0h 0m</div>
+        <div class="stat-label">Focus Time</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="tasksCompleted">0</div>
+        <div class="stat-label">Tasks Done</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="pomodoroCount">0</div>
+        <div class="stat-label">Sessions</div>
+      </div>
+    </div>
+  </header>
+  
+  <div class="container">
+    <!-- Timer Section -->
+    <div class="timer-section">
+      <div class="achievement-badge">
+        <i class="fas fa-trophy"></i>
+        <span>Focus Master</span>
+      </div>
+      
+      <div class="timer-header">
+        <h2>Deep Focus Timer</h2>
+        <p>Set your study duration and start focusing</p>
+      </div>
+      
+      <div class="timer-status" id="timerStatus">Ready to start</div>
+      
+      <div class="timer-display" id="timerDisplay">60:00</div>
+      
+      <div class="timer-progress">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+      
+      <div class="timer-controls">
+        <button class="timer-btn start" id="startBtn" onclick="startTimer()">
+          <i class="fas fa-play"></i>
+          <span>Start</span>
+        </button>
+        <button class="timer-btn pause" id="pauseBtn" onclick="pauseTimer()">
+          <i class="fas fa-pause"></i>
+          <span>Pause</span>
+        </button>
+        <button class="timer-btn reset" onclick="resetTimer()">
+          <i class="fas fa-redo"></i>
+          <span>Reset</span>
+        </button>
+      </div>
+      
+      <div class="timer-settings">
+        <h3><i class="fas fa-clock"></i> Set Duration</h3>
+        
+        <div class="duration-buttons">
+          <div class="duration-btn active" onclick="setDuration(25)">25 min</div>
+          <div class="duration-btn" onclick="setDuration(45)">45 min</div>
+          <div class="duration-btn" onclick="setDuration(60)">60 min</div>
+          <div class="duration-btn" onclick="setDuration(90)">90 min</div>
+          <div class="duration-btn" onclick="setDuration(120)">2 hours</div>
+          <div class="duration-btn" onclick="setDuration(180)">3 hours</div>
+        </div>
+        
+        <div class="custom-duration">
+          <input type="number" id="customDuration" placeholder="Enter minutes (e.g., 75)">
+          <button onclick="setCustomDuration()">
+            <i class="fas fa-check"></i>
+            Set Custom
+          </button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- To-Do Section -->
+    <div class="todo-section">
+      <!-- Tasks Card -->
+      <div class="card">
+        <div class="card-header">
+          <h2><i class="fas fa-tasks"></i> Study Tasks</h2>
+          <button class="add-task-btn" onclick="openAddTaskModal()">
+            <i class="fas fa-plus"></i>
+            Add Task
+          </button>
+        </div>
+        
+        <div class="task-filters">
+          <button class="filter-btn active" onclick="filterTasks('all')">All Tasks</button>
+          <button class="filter-btn" onclick="filterTasks('pending')">Pending</button>
+          <button class="filter-btn" onclick="filterTasks('completed')">Completed</button>
+          <button class="filter-btn" onclick="filterTasks('high')">High Priority</button>
+        </div>
+        
+        <div class="task-list" id="taskList">
+          <!-- Tasks will be dynamically inserted here -->
+          <div class="empty-state" id="emptyState">
+            <i class="fas fa-clipboard-list"></i>
+            <h3>No tasks yet</h3>
+            <p>Add your first study task to get started</p>
+          </div>
+        </div>
+        
+        <div class="task-stats">
+          <div class="stat-box">
+            <div class="value" id="totalTasks">0</div>
+            <div class="label">Total Tasks</div>
+          </div>
+          <div class="stat-box">
+            <div class="value" id="completedTasks">0</div>
+            <div class="label">Completed</div>
+          </div>
+          <div class="stat-box">
+            <div class="value" id="pendingTasks">0</div>
+            <div class="label">Pending</div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Notes Card -->
+      <div class="card notes-card">
+        <div class="card-header">
+          <h2><i class="fas fa-sticky-note"></i> Quick Notes</h2>
+          <div class="notes-actions">
+            <button class="notes-btn save" onclick="saveNotes()">
+              <i class="fas fa-save"></i>
+              Save
+            </button>
+            <button class="notes-btn clear" onclick="clearNotes()">
+              <i class="fas fa-trash"></i>
+              Clear
+            </button>
+          </div>
+        </div>
+        
+        <textarea class="notes-content" id="notesContent" placeholder="Write your study notes here..."></textarea>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Add Task Modal -->
+  <div class="modal" id="addTaskModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Add New Task</h3>
+        <button class="close-modal" onclick="closeAddTaskModal()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      
+      <div class="modal-body">
+        <input type="text" class="modal-input" id="taskTitle" placeholder="Task title">
+        
+        <div style="display: flex; gap: 15px; margin-bottom: 20px;">
+          <select class="modal-input" id="taskPriority" style="flex: 1;">
+            <option value="low">Low Priority</option>
+            <option value="medium" selected>Medium Priority</option>
+            <option value="high">High Priority</option>
+          </select>
+          
+          <select class="modal-input" id="taskCategory" style="flex: 1;">
+            <option value="general">General Study</option>
+            <option value="math">Mathematics</option>
+            <option value="science">Science</option>
+            <option value="language">Language</option>
+            <option value="history">History</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+      </div>
+      
+      <div class="modal-actions">
+        <button class="modal-btn secondary" onclick="closeAddTaskModal()">Cancel</button>
+        <button class="modal-btn primary" onclick="addTaskFromModal()">Add Task</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Floating Notification -->
+  <div class="floating-notification" id="notification">
+    <div class="notification-icon">
+      <i class="fas fa-check"></i>
+    </div>
+    <div>
+      <div class="notification-title" id="notificationTitle">Task Added</div>
+      <div class="notification-message" id="notificationMessage">Your task has been added successfully</div>
+    </div>
+  </div>
+
+  <script src ="logic.js"></script>
+</body>
+</html>
